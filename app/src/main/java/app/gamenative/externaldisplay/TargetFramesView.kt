@@ -571,6 +571,19 @@ class TargetFramesView(
             canvas.clipRect(0f, 0f, width * frac, height.toFloat())
             canvas.drawRoundRect(rect, r, r, fill)
             canvas.restore()
+            // Mana: a blue strip along the bottom (units with a mana bar, while alive). The icons
+            // and text below sit above it.
+            val strip = if (u.mana in 0..100 && !u.dead) maxOf(dp(4).toFloat(), height * 0.09f) else 0f
+            if (strip > 0f) {
+                canvas.save()
+                canvas.clipRect(0f, height - strip, width.toFloat(), height.toFloat())
+                fill.color = Color.argb(255, 12, 20, 48)
+                canvas.drawRoundRect(rect, r, r, fill)
+                canvas.clipRect(0f, height - strip, width * u.mana / 100f, height.toFloat())
+                fill.color = if (u.notVisible) Color.argb(110, 40, 110, 255) else Color.rgb(40, 110, 255)
+                canvas.drawRoundRect(rect, r, r, fill)
+                canvas.restore()
+            }
             // A numbered unit: a tab down the left edge in its number's colour, the number in it
             // (the same colour as on its nameplate). At least 3% of the width, wider if the
             // number needs it.
@@ -619,10 +632,10 @@ class TargetFramesView(
                 raid -> minOf((width - dp(12) - 2 * gap) / 3f, height * 0.26f)
                 else -> (height * 0.42f).coerceAtMost(dp(30).toFloat())
             }
-            val textBottom = if (auras.isNotEmpty()) height - rows * (iconSize + gap) - dp(2) else height.toFloat()
+            val textBottom = if (auras.isNotEmpty()) height - strip - rows * (iconSize + gap) - dp(2) else height - strip
             // About 15% under the old serif sizes: the sans-serif face reads larger.
             val textScale = if (auras.isNotEmpty()) 0.26f else 0.34f
-            if (auras.isNotEmpty()) drawAuras(canvas, auras, iconSize, cols, rows, gap, tabWidth)
+            if (auras.isNotEmpty()) drawAuras(canvas, auras, iconSize, cols, rows, gap, tabWidth, strip)
             // Health right, name left in the space that's left: shrinks to fit, then "…".
             val hpText = when {
                 u.dead -> "Dead"
@@ -656,9 +669,9 @@ class TargetFramesView(
         }
 
         /** Icons left to right in [rows] rows of [cols] at the bottom, each with a coloured border and its time left. */
-        private fun drawAuras(canvas: Canvas, auras: List<LinkAura>, iconSize: Float, cols: Int, rows: Int, gap: Float, left: Float = 0f) {
+        private fun drawAuras(canvas: Canvas, auras: List<LinkAura>, iconSize: Float, cols: Int, rows: Int, gap: Float, left: Float = 0f, bottomInset: Float = 0f) {
             val now = System.currentTimeMillis()
-            val gridTop = height - dp(3) - rows * iconSize - (rows - 1) * gap
+            val gridTop = height - bottomInset - dp(3) - rows * iconSize - (rows - 1) * gap
             var counting = false
             for ((k, a) in auras.withIndex()) {
                 val row = k / cols

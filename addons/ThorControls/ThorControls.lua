@@ -90,7 +90,7 @@ local DEFAULT_BINDINGS = {
     CP_L_LEFT  = { [""] = "MULTIACTIONBAR1BUTTON11", ["SHIFT-"] = "MULTIACTIONBAR2BUTTON1", ["CTRL-"] = "MULTIACTIONBAR2BUTTON5", ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9" },
     CP_L_RIGHT = { [""] = "ACTIONBUTTON12", ["SHIFT-"] = "MULTIACTIONBAR2BUTTON3", ["CTRL-"] = "MULTIACTIONBAR2BUTTON7", ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11" },
     CP_X_LEFT  = { [""] = "TARGETNEARESTFRIEND", ["SHIFT-"] = "TOGGLEWORLDMAP", ["CTRL-"] = "CP_CAMZOOMOUT", ["CTRL-SHIFT-"] = "CP_CAMZOOMIN" },        -- Select
-    CP_X_RIGHT = { [""] = "INTERACTMOUSEOVER", ["SHIFT-"] = "TOGGLEGAMEMENU", ["CTRL-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton", ["CTRL-SHIFT-"] = "OPENCHAT" }, -- Start
+    CP_X_RIGHT = { [""] = "INTERACTMOUSEOVER", ["SHIFT-"] = "TOGGLEGAMEMENU", ["CTRL-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton", ["CTRL-SHIFT-"] = "TOGGLEAUTORUN" }, -- Start
     CP_T_L3    = {},
     CP_T_R3    = {},
 }
@@ -145,6 +145,16 @@ local function undoEatDrinkBinding()
     local set = type(ConsolePortBindingSet) == "table" and ConsolePortBindingSet[classSetId()]
     local mods = type(set) == "table" and set.CP_L_RIGHT
     if type(mods) == "table" and mods[""] == "CLICK ThorEatDrink:LeftButton" then mods[""] = "ACTIONBUTTON12" end
+end
+
+-- Once per character: Start + L2 + R2 opened the chat box (easy to hit by accident); it toggles
+-- auto-run now. Only when it is still the chat box (or empty).
+local function migrateAutoRunCombo()
+    local set = type(ConsolePortBindingSet) == "table" and ConsolePortBindingSet[classSetId()]
+    local mods = type(set) == "table" and set.CP_X_RIGHT
+    if type(mods) == "table" and (mods["CTRL-SHIFT-"] == "OPENCHAT" or mods["CTRL-SHIFT-"] == nil) then
+        mods["CTRL-SHIFT-"] = "TOGGLEAUTORUN"
+    end
 end
 
 -- Once per character: L1 + R2 used to zoom the minimap in; it's an action bar button now.
@@ -1301,11 +1311,14 @@ local function newModLabel(main, mod)
     return f
 end
 local function placeModLabel(f)
-    local anchor = MOD_ANCHOR[f.mod][f.main.orientation or "down"] or MOD_ANCHOR[f.mod].down
+    -- Centred on ConsolePort's (hidden) modifier button, so it touches its own button and
+    -- not the neighbouring one's spots; WarriorReady puts its ready icons there too.
+    local anchor = f.wing or MOD_ANCHOR[f.mod][f.main.orientation or "down"] or MOD_ANCHOR[f.mod].down
     if f.placed == anchor then return end
     f.placed = anchor
     f:ClearAllPoints()
-    f:SetPoint(anchor[1], f.main, anchor[2], 0, 0)
+    if f.wing then f:SetPoint("CENTER", f.wing, "CENTER", 0, 0)
+    else f:SetPoint(anchor[1], f.main, anchor[2], 0, 0) end
 end
 local function updateModLabels()
     local now = GetTime()
@@ -1463,6 +1476,11 @@ events:SetScript("OnEvent", function(_, event, arg1)
             if not db.runWalkMoved[who] then
                 migrateRunWalk()
                 db.runWalkMoved[who] = true
+            end
+            db.autoRunCombo = db.autoRunCombo or {}
+            if not db.autoRunCombo[who] then
+                migrateAutoRunCombo()
+                db.autoRunCombo[who] = true
             end
             db.minimapZoomMoved = db.minimapZoomMoved or {}
             if not db.minimapZoomMoved[who] then

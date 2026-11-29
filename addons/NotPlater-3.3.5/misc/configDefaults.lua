@@ -175,7 +175,7 @@ function NotPlater:LoadDefaultConfig()
                 },
                 numberText = {
                     general = {
-                        enable = false,
+                        enable = true,
                         name = "Arial Narrow",
                         size = 20,
                         border = "",
@@ -295,8 +295,8 @@ function NotPlater:LoadDefaultConfig()
                         texture = "NotPlater Background",
                     },
                     size = {
-                        width = 112,
-                        height = 14,
+                        width = 118,
+                        height = 13,
                     },
                     border = {
                         enable = true,
@@ -312,7 +312,7 @@ function NotPlater:LoadDefaultConfig()
                         showDecimalPercent = false,
                         color = {1, 1, 1, 1},
                         name = "Arial Narrow",
-                        size = 10,
+                        size = 14,
                         border = "OUTLINE",
                     },
                     position = {
@@ -436,7 +436,7 @@ function NotPlater:LoadDefaultConfig()
 					useClassColor = false,
 					color = {1, 1, 1, 1},
 					name = "Arial Narrow",
-					size = 11,
+					size = 17,
 					border = "",
 					maxLetters = 80,
 				},
@@ -444,7 +444,7 @@ function NotPlater:LoadDefaultConfig()
 					anchorTarget = "healthBar",
                     anchor = "BOTTOM",
                     xOffset = 0,
-                    yOffset = -12
+                    yOffset = -18
                 },
                 shadow = {
                     enable = true,
@@ -490,7 +490,7 @@ function NotPlater:LoadDefaultConfig()
 						anchorTarget = "healthBar",
                         anchor = "RIGHT",
                         xOffset = 5,
-                        yOffset = 0,
+                        yOffset = -8,
                     }
                 },
                 bossIcon = {
@@ -678,8 +678,8 @@ function NotPlater:LoadDefaultConfig()
 					enable = true,
 					showTooltip = false,
 					alpha = 0.85,
-                    iconSpacing = 1,
-                    rowSpacing = 12,
+                    iconSpacing = 0,
+                    rowSpacing = 11,
 					stackSimilarAuras = false,
 					showShortestStackTime = true,
 					sortAuras = true,
@@ -690,13 +690,13 @@ function NotPlater:LoadDefaultConfig()
                     growDirection = "CENTER",
 					anchorTarget = "healthBar",
                     anchor = "TOP",
-                    xOffset = 0,
+                    xOffset = -38,
                     yOffset = 5,
                     rowCount = 10,
-                    width = 26,
+                    width = 19,
                     height = 16,
-                    borderThickness = 1,
-					iconZoom = 100,
+                    borderThickness = 0.9,
+					iconZoom = 95,
                 },
                 auraFrame2 = {
                     enable = false,
@@ -741,7 +741,7 @@ function NotPlater:LoadDefaultConfig()
                         showDecimals = false,
                         hideExternalTimer = true,
                         name = "Arial Narrow",
-                        size = 15,
+                        size = 14,
                         border = "OUTLINE",
                         color = {1, 1, 1, 1},
                     },
@@ -811,7 +811,7 @@ function NotPlater:LoadDefaultConfig()
 					},
 					margin = {
 						xStacking = 0,
-						yStacking = 0,
+						yStacking = 20,
 					},
 					frameStrata = {
 						normalFrame = "LOW",

@@ -12,8 +12,9 @@
 --   Bits come MSB-first from this byte stream:
 --     'W' 'M' version seq mode slotCount recordCount
 --       slotCount 255: a state-only packet (F10 open key), never a real count
---     records: slot class hp flags x y num nameLen name... hpAmount(3) auraCount auras...
+--     records: slot class hp flags x y num nameLen name... hpAmount(3) mana auraCount auras...
 --       hpAmount: current health, 0-16777214 (16777215 unknown), high byte first
+--       mana (version 5): 0-100 percent for units whose power is mana; 255 none or unknown
 --       auras (only while the app shows buffs/debuffs, see OPEN_KEYS; else auraCount 0), up
 --       to AURA_MAX, most important first, each: icon(3) time kind
 --         icon: hash of the icon's file name (see iconHash), high byte first
@@ -52,7 +53,7 @@
 -- battleground/nearby slots by name. Secure buttons can't be changed in combat, so
 -- name slots keep their names while in combat; new names get flag 128.
 
-local CELLS, BAND, VERSION = 320, 0.004, 4
+local CELLS, BAND, VERSION = 320, 0.004, 5
 local MAX_BYTES = math.floor(CELLS * 3 / 8)
 local INTERVAL = 0.1
 -- How often plate numbers are kept up while the Target page is closed.
@@ -107,6 +108,15 @@ local function crc16(bytes, n)
     return crc
 end
 
+-- Mana as a percentage, for units whose power bar is mana (nil otherwise: rage, energy, runic
+-- power, or no mana bar at all).
+local function manaPercent(unit)
+    if not UnitExists(unit) or UnitPowerType(unit) ~= 0 then return nil end
+    local max = UnitPowerMax(unit, 0)
+    if not max or max <= 0 then return nil end
+    return math.floor(UnitPower(unit, 0) / max * 100 + 0.5)
+end
+
 local function unitRecord(slot, unit, name)
     local _, token = UnitClass(unit)
     local hp, flags = 255, 0
@@ -122,7 +132,7 @@ local function unitRecord(slot, unit, name)
         else flags = flags + 32 end
     end
     return { slot = slot, class = CLASS[token or ""] or 0, hp = hp, flags = flags, name = name or UnitName(unit) or "",
-        hpAmount = UnitExists(unit) and UnitHealth(unit) or nil, unit = UnitExists(unit) and unit or nil }
+        hpAmount = UnitExists(unit) and UnitHealth(unit) or nil, mana = manaPercent(unit), unit = UnitExists(unit) and unit or nil }
 end
 
 ---------------------------------------------------------------------------
@@ -513,8 +523,14 @@ local function platesShown()
                     px = math.max(1, math.min(255, math.floor(cx * scale / UIParent:GetWidth() * 255 + 0.5)))
                     py = math.max(1, math.min(255, math.floor((1 - cy * scale / UIParent:GetHeight()) * 255 + 0.5)))
                 end
+                -- Mana: a plate has none to read, but the unit may be one WoW can name: your
+                -- target, your focus, or a party/raid member (whose name works as a unit).
+                local mana
+                if bit.band(flags, 4) ~= 0 then mana = manaPercent("target")
+                elseif f.wmlGuid and f.wmlGuid == UnitGUID("focus") then mana = manaPercent("focus")
+                elseif UnitInParty(name) or UnitInRaid(name) then mana = manaPercent(name) end
                 found[#found + 1] = { frame = f, nameRegion = nameRegion, bar = (shown and shown.IsShown and shown:IsShown()) and shown or bar, level = level, name = name, hp = hp, class = cls, flags = flags, y = f:GetBottom() or 0, px = px, py = py,
-                    hpAmount = math.floor(bar:GetValue() or 0) }
+                    hpAmount = math.floor(bar:GetValue() or 0), mana = mana }
             elseif f.wmlNum then
                 f.wmlNum:Hide()
             end
@@ -1026,13 +1042,14 @@ local function build()
                 else auras = rememberedAuras(r.frame and r.frame.wmlGuid) end
             end
             auras = auras or {}
-            if #b + 8 + #name + 4 + #auras * 5 + 2 > MAX_BYTES then break end
+            if #b + 8 + #name + 5 + #auras * 5 + 2 > MAX_BYTES then break end
             b[#b + 1] = r.slot; b[#b + 1] = r.class; b[#b + 1] = r.hp; b[#b + 1] = r.flags
             b[#b + 1] = r.px or 0; b[#b + 1] = r.py or 0; b[#b + 1] = r.num or 0
             b[#b + 1] = #name
             for k = 1, #name do b[#b + 1] = name:byte(k) end
             local amount = r.hpAmount and math.max(0, math.min(16777214, math.floor(r.hpAmount))) or 16777215
             b[#b + 1] = math.floor(amount / 65536); b[#b + 1] = math.floor(amount / 256) % 256; b[#b + 1] = amount % 256
+            b[#b + 1] = r.mana and math.max(0, math.min(100, r.mana)) or 255
             b[#b + 1] = #auras
             for _, a in ipairs(auras) do
                 b[#b + 1] = math.floor(a.icon / 65536); b[#b + 1] = math.floor(a.icon / 256) % 256; b[#b + 1] = a.icon % 256

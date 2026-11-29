@@ -25,8 +25,9 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Installs the addons this app needs into the game's Interface/AddOns:
- *  - ThorControls and WoWMobileLink (this app's own; also updated on Play when the app
- *    carries a newer version),
+ *  - ThorControls, WoWMobileLink, WarriorReady and WarriorSwing (this app's own; also updated
+ *    on Play when the app carries a newer version). WarriorReady does nothing until a warrior
+ *    turns it on, from a popup in game; WarriorSwing is on for warriors (/swing off),
  *  - NotPlater, if it isn't there (touch targeting reads its nameplates),
  *  - the bundled stock ConsolePortLK, replacing whatever ConsolePort is there. WoW Imito's
  *    own addons, which need its modified ConsolePort, are moved to Interface/AddOns-disabled.
@@ -38,9 +39,11 @@ public class AddonInstaller {
     private static final String CONSOLEPORT_ZIP = "wowmobile/ConsolePortLK.zip";
     private static final String THOR_CONTROLS = "ThorControls";
     private static final String LINK = "WoWMobileLink";
+    private static final String WARRIOR_READY = "WarriorReady";
+    private static final String WARRIOR_SWING = "WarriorSwing";
     private static final String NOTPLATER = "NotPlater-3.3.5";
     /** This app's own addons: always installed, updated when newer. */
-    private static final String[] OWN = {THOR_CONTROLS, LINK};
+    private static final String[] OWN = {THOR_CONTROLS, LINK, WARRIOR_READY, WARRIOR_SWING};
     /** WoW Imito's addons, which only work with its modified ConsolePort. */
     private static final String[] WOW_IMITO = {"WoWImito", "ImitoTouchUI", "ThorFixes"};
     public static final String DISABLED_DIR = "AddOns-disabled";

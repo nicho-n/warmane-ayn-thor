@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: WarriorSwing
+## Notes: A warrior's swing timer where the cast bar is, in combat, with a "NOT ATTACKING" warning. /swing on, /swing off.
+## Version: 1.0
+## SavedVariablesPerCharacter: WarriorSwingChar
+
+WarriorSwing.lua

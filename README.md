@@ -71,7 +71,7 @@ dragged anywhere like a spell. Other buttons:
 | Start | Left click (places ground spells like Blizzard), then interact with the unit under the pointer |
 | Start + L2 | Game menu |
 | Start + R2 | Raid cursor |
-| Start + L2 + R2 | Open chat |
+| Start + L2 + R2 | Toggle auto-run |
 | D-pad up + L2 | Camera zoom in |
 | D-pad down + L2 | Camera zoom out |
 | A + L2 + R2 | Open all bags |
@@ -108,10 +108,13 @@ The app installs these. Only their own folders are replaced; other addons are le
 |---|---|---|
 | `ThorControls` | Always | Sets up ConsolePort for the controller layout and the right-stick camera; Thor layout fixes (`/thor`). Stops the frame stalls on each cast (ConsolePort's action buttons each ran a native cooldown sweep every global cooldown) and keeps the cooldown numbers exact. |
 | `WoWMobileLink` | Always | Sends unit info to the touch targeting page. |
+| `WarriorReady` | Always | Warriors only, once turned on (it asks on each warrior's first login; `/wr on`, `/wr off`). Procs and abilities you have the rage for light up, with L2 / R2 actions shown beside their button; the same action bar in every stance; the current stance in the corner. |
+| `WarriorSwing` | Always | Warriors: a swing timer where the cast bar is, in combat, with a blinking "NOT ATTACKING" warning while auto attack is off. On by default; `/swing off`, `/swing on`. |
 | ConsolePortLK | Always | Controller UI. Replaces any other ConsolePort. |
 | NotPlater | If missing | Nameplates. Required for touch targeting. |
 
-`ThorControls` and `WoWMobileLink` are updated on Play when the app has a newer version.
+`ThorControls`, `WoWMobileLink`, `WarriorReady` and `WarriorSwing` are updated on Play when the
+app has a newer version.
 Your ConsolePort bindings are kept.
 
 ## Building

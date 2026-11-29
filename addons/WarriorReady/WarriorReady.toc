@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: WarriorReady
+## Notes: Warriors on ConsolePort: procs and ready abilities beside the buttons, the same bar in every stance. Asks before turning on.
+## Version: 1.3
+## SavedVariablesPerCharacter: WarriorReadyChar
+
+WarriorReady.lua

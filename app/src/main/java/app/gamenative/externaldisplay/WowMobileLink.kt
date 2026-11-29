@@ -33,7 +33,9 @@ data class LinkAura(val icon: Int, val time: Int, val kind: Int, val receivedAt:
 
 data class LinkUnit(val slot: Int, val classId: Int, val hp: Int, val flags: Int, val name: String, val seenAt: Long, val plateX: Int = 0, val plateY: Int = 0, val num: Int = 0,
                     /** Current health, -1 unknown (protocol 4). */
-                    val hpAmount: Int = -1, val auras: List<LinkAura> = emptyList()) {
+                    val hpAmount: Int = -1, val auras: List<LinkAura> = emptyList(),
+                    /** Mana 0-100%, -1 when the unit has no mana bar or it isn't known (protocol 5). */
+                    val mana: Int = -1) {
     /** Name as shown (its number is drawn apart, in the box's tab). */
     val label get() = when {
         slot == FOCUS_SLOT -> "Focus: $name"
@@ -323,7 +325,7 @@ class WowMobileLinkReader(private val xServer: XServer) {
         val bytes = IntArray(bits.size / 8) { n -> (0 until 8).fold(0) { acc, k -> acc * 2 + if (bits[n * 8 + k]) 1 else 0 } }
         if (bytes.size >= 8 && bytes[0] == 'W'.code && bytes[1] == 'Q'.code && bytes[2] in 1..2) return decodeQuests(bytes)
         if (bytes.size >= 10 && bytes[0] == 'W'.code && bytes[1] == 'D'.code && bytes[2] == 1) return decodeQuestDetail(bytes)
-        if (bytes.size < 9 || bytes[0] != 'W'.code || bytes[1] != 'M'.code || bytes[2] !in 3..4) return null
+        if (bytes.size < 9 || bytes[0] != 'W'.code || bytes[1] != 'M'.code || bytes[2] !in 3..5) return null
         val version = bytes[2]
         val mode = bytes[4]
         val total = bytes[5]
@@ -340,20 +342,28 @@ class WowMobileLinkReader(private val xServer: XServer) {
             val name = String(ByteArray(len) { bytes[p + it].toByte() }, Charsets.UTF_8)
             p += len
             var amount = -1
+            var mana = -1
             val auras = ArrayList<LinkAura>()
             if (version >= 4) {
                 if (p + 4 > bytes.size) return null
                 val raw = (bytes[p] shl 16) or (bytes[p + 1] shl 8) or bytes[p + 2]
                 amount = if (raw == 0xFFFFFF) -1 else raw
-                val auraCount = bytes[p + 3]
-                p += 4
+                p += 3
+                if (version >= 5) {
+                    if (p + 1 > bytes.size) return null
+                    mana = if (bytes[p] in 0..100) bytes[p] else -1
+                    p += 1
+                }
+                if (p + 1 > bytes.size) return null
+                val auraCount = bytes[p]
+                p += 1
                 if (p + auraCount * 5 > bytes.size) return null
                 repeat(auraCount) {
                     auras += LinkAura((bytes[p] shl 16) or (bytes[p + 1] shl 8) or bytes[p + 2], bytes[p + 3], bytes[p + 4], now)
                     p += 5
                 }
             }
-            records += LinkUnit(slot, cls, hp, flags, name, now, px, py, num, amount, auras)
+            records += LinkUnit(slot, cls, hp, flags, name, now, px, py, num, amount, auras, mana)
         }
         if (p + 2 > bytes.size) return null
         val crc = (bytes[p] shl 8) or bytes[p + 1]
